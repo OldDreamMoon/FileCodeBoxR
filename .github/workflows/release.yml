@@ -96,6 +96,7 @@ jobs:
             --sqlite purego \
             --goos linux \
             --goarch "${{ matrix.goarch }}" \
+            --ldflags="-s -w -X filecodebox/internal/api/handler/common.AppVersion=${{ steps.meta.outputs.version }}" \
             build -o "dist/filecodeboxr-linux-${{ matrix.goarch }}/filecodebox" ./cmd/server/
 
       - name: Package release archive
@@ -167,6 +168,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Resolve version
+        id: ver
+        env:
+          RAW_VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          VERSION="${RAW_VERSION//\//-}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v5
@@ -184,6 +193,7 @@ jobs:
           file: deploy/Dockerfile
           platforms: linux/amd64
           push: true
+          build-args: APP_VERSION=${{ steps.ver.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

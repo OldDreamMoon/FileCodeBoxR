@@ -162,7 +162,7 @@ docker compose --env-file /etc/filecodeboxr/docker.env -f deploy/compose.yaml up
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
 | `-c <path>` | `configs/config.yaml` | 静态 YAML 配置文件路径；不存在时会自动生成默认配置 |
-| `-v` | `false` | 打印版本信息（`FileCodeBox-Go (FileCodeBoxR) v2.7.1`）并退出 |
+| `-v` | `false` | 打印版本信息（`FileCodeBox-Go (FileCodeBoxR) v1.0.0`，发布构建自动注入标签版本）并退出 |
 | `-clean-now` | `false` | 单次执行过期文件、过期预签名会话与未完成上传清理后立即退出 |
 
 ---
@@ -381,7 +381,7 @@ FileCodeBoxR/
 ## CI/CD、测试与上游同步
 
 - **GitHub Actions CI**（[.github/workflows/ci.yml](.github/workflows/ci.yml)）：推送或提交 PR 时自动执行前端架构检查、类型检查、生产构建与 Node 单元测试，Go `vet`、单元测试（含 `web/embed_test.go`）及 `purego` / `system` 构建校验，以及 `deploy/Dockerfile` 镜像构建验证。
-- **自动发版**（[.github/workflows/release.yml](.github/workflows/release.yml)）：推送 `v*` 标签或手动触发时构建 Linux `amd64` / `arm64` `purego` 二进制压缩包与 SHA-256 校验清单发布 GitHub Release，并将 Linux `amd64` 镜像推送至 GHCR（`ghcr.io/<owner>/<repo>`）。
+- **自动发版**（[.github/workflows/release.yml](.github/workflows/release.yml)）：推送 `v*` 标签或手动触发时自动向前后端与 Docker 镜像注入标签版本号，构建 Linux `amd64` / `arm64` `purego` 二进制压缩包与 SHA-256 校验清单发布 GitHub Release，并将 Linux `amd64` 镜像推送至 GHCR（`ghcr.io/<owner>/<repo>`）。
 - **本地单元测试**：
 
 ```bash

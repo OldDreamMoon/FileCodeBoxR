@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"filecodebox/internal/api/handler/common"
 	"filecodebox/internal/api/middleware"
 	"filecodebox/internal/api/router"
 	"filecodebox/internal/config"
@@ -22,8 +23,6 @@ import (
 
 	"filecodebox/internal/api/httpx"
 )
-
-const AppVersion = "v2.7.1"
 
 func main() {
 	var (
@@ -37,11 +36,11 @@ func main() {
 	flag.Parse()
 
 	if showVersion {
-		fmt.Printf("FileCodeBox-Go (FileCodeBoxR) %s\n", AppVersion)
+		fmt.Printf("FileCodeBox-Go (FileCodeBoxR) %s\n", common.AppVersion)
 		return
 	}
 
-	log.Printf("[INFO] 正在启动 FileCodeBox-Go %s ...", AppVersion)
+	log.Printf("[INFO] 正在启动 FileCodeBox-Go %s ...", common.AppVersion)
 
 	// 1. 加载静态启动配置
 	staticCfg, err := config.LoadStaticConfig(configPath)

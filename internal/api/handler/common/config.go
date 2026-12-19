@@ -9,7 +9,8 @@ import (
 	"filecodebox/internal/api/httpx"
 )
 
-const AppVersion = "v2.7.1"
+// AppVersion 是服务端唯一默认版本号，发布构建可通过 -ldflags "-X filecodebox/internal/api/handler/common.AppVersion=..." 覆盖。
+var AppVersion = "v1.0.0"
 
 // BuildPublicConfig 构建对前端公开的系统业务配置字典
 func BuildPublicConfig(cfg config.DynamicConfig, basePaths ...string) map[string]interface{} {
