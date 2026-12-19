@@ -221,6 +221,10 @@ export default {
       passwordPlaceholder: 'Enter new password to change',
       passwordNote: 'Leave empty to keep current',
       keywords: 'SEO Keywords',
+      backgroundImage: 'Background Image',
+      backgroundImagePlaceholder: 'https://example.com/background.jpg',
+      backgroundImageHelp:
+        'Shown behind the send and retrieve pages. Use a full http(s) image URL or a same-origin path starting with /, or leave empty for the default background.',
       robotsFile: 'Robots.txt Configuration',
       notificationSettings: 'Notifications',
       notificationTitle: 'Announcement Title',
@@ -323,6 +327,14 @@ export default {
     codeInput: {
       placeholder: 'Enter your 5-character retrieval code',
       label: 'Retrieval Code'
+    },
+    keypad: {
+      label: 'On-screen keypad',
+      show: 'Show keypad',
+      hide: 'Hide keypad',
+      toLetters: 'Switch to letters',
+      toDigits: 'Switch to numbers',
+      delete: 'Delete last character'
     },
     submit: 'Retrieve Now',
     needSendFile: 'Need to send a file?',
@@ -812,6 +824,10 @@ export default {
       passwordPlaceholder: 'Enter new password to change',
       passwordNote: 'Leave empty to keep current',
       keywords: 'SEO Keywords',
+      backgroundImage: 'Background Image',
+      backgroundImagePlaceholder: 'https://example.com/background.jpg',
+      backgroundImageHelp:
+        'Shown behind the send and retrieve pages. Use a full http(s) image URL or a same-origin path starting with /, or leave empty for the default background.',
       robotsFile: 'Robots.txt Configuration',
       notificationSettings: 'Notifications',
       notificationTitle: 'Announcement Title',

@@ -14,6 +14,7 @@ var AppVersion = "v1.0.0"
 
 // BuildPublicConfig 构建对前端公开的系统业务配置字典
 func BuildPublicConfig(cfg config.DynamicConfig, basePaths ...string) map[string]interface{} {
+	background, _ := config.NormalizeBackgroundURL(cfg.Background)
 	return map[string]interface{}{
 		"name":               cfg.Name,
 		"site_url":           cfg.SiteURL,
@@ -29,6 +30,7 @@ func BuildPublicConfig(cfg config.DynamicConfig, basePaths ...string) map[string
 		"notify_content":     cfg.NotifyContent,
 		"show_admin_address": cfg.ShowAdminAddr,
 		"max_save_seconds":   cfg.MaxSaveSeconds,
+		"background":         background,
 	}
 }
 

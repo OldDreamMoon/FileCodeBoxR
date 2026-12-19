@@ -91,6 +91,11 @@ func LoadDynamicConfig(db *gorm.DB) (*config.DynamicConfig, error) {
 	if err != nil {
 		return nil, err
 	}
+	if normalizedBG, err := config.NormalizeBackgroundURL(cfg.Background); err == nil {
+		cfg.Background = normalizedBG
+	} else {
+		cfg.Background = ""
+	}
 	if err := cfg.ValidateShareAdjustment(); err != nil {
 		return nil, err
 	}

@@ -21,3 +21,4 @@ export { useCapacityOverview } from './useCapacityOverview'
 
 export { useRecordSearch } from './useRecordSearch'
 export { useRecordBackup } from './useRecordBackup'
+export { useSiteBackground } from './useSiteBackground'

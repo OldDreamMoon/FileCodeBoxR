@@ -31,7 +31,8 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
   open_upload: 1,
   max_save_seconds: 0,
   enable_chunk: 0,
-  show_admin_addr: 0
+  show_admin_addr: 0,
+  background: ''
 }
 
 export const DEFAULT_CONFIG_STATE: ConfigState = {

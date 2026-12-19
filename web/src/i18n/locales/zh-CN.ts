@@ -219,6 +219,10 @@ export default {
       passwordPlaceholder: '如需修改请输入新密码',
       passwordNote: '不修改请留空',
       keywords: 'SEO 关键词',
+      backgroundImage: '背景图片',
+      backgroundImagePlaceholder: 'https://example.com/background.jpg',
+      backgroundImageHelp:
+        '用于发送页和取件页背景，需填写完整的 http(s) 图片地址或以 / 开头的站内路径，留空则使用默认背景。',
       robotsFile: 'Robots.txt 配置',
       notificationSettings: '通知设置',
       notificationTitle: '公告标题',
@@ -318,6 +322,14 @@ export default {
     codeInput: {
       placeholder: '请输入您的 5 位取件码',
       label: '取件码'
+    },
+    keypad: {
+      label: '屏幕键盘',
+      show: '显示屏幕键盘',
+      hide: '隐藏屏幕键盘',
+      toLetters: '切换到字母',
+      toDigits: '切换到数字',
+      delete: '删除最后一位'
     },
     submit: '立即提取',
     needSendFile: '需要发送文件？',
@@ -811,6 +823,10 @@ export default {
       passwordPlaceholder: '如需修改请输入新密码',
       passwordNote: '不修改请留空',
       keywords: 'SEO 关键词',
+      backgroundImage: '背景图片',
+      backgroundImagePlaceholder: 'https://example.com/background.jpg',
+      backgroundImageHelp:
+        '用于发送页和取件页背景，需填写完整的 http(s) 图片地址或以 / 开头的站内路径，留空则使用默认背景。',
       robotsFile: 'Robots.txt 配置',
       notificationSettings: '通知设置',
       notificationTitle: '公告标题',

@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // NormalizeBasePath accepts one unambiguous deployment prefix. Proxies must
@@ -93,4 +94,38 @@ func NormalizeSiteURL(value string) (string, error) {
 		host = "[" + host + "]"
 	}
 	return scheme + "://" + host, nil
+}
+
+// NormalizeBackgroundURL 校验并规范化公开背景图 URL。
+// 仅接受 http(s) 完整地址（无账号信息）或站内绝对路径（不以 // 开头），
+// 并拒绝空白、控制字符及可能逃逸 CSS url() 的字符。
+func NormalizeBackgroundURL(value string) (string, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return "", nil
+	}
+	invalid := fmt.Errorf("background 必须是完整的 http(s) 图片地址或以 / 开头的站内路径，且不能包含空白或引号等非法字符")
+	if len(value) > 2048 {
+		return "", invalid
+	}
+	for _, r := range value {
+		if r < 0x20 || r == 0x7f || unicode.IsSpace(r) || strings.ContainsRune(`"'()\;<>`, r) {
+			return "", invalid
+		}
+	}
+	if strings.HasPrefix(value, "/") {
+		if strings.HasPrefix(value, "//") {
+			return "", invalid
+		}
+		return value, nil
+	}
+	u, err := url.Parse(value)
+	if err != nil || u.User != nil || u.Opaque != "" || u.Host == "" {
+		return "", invalid
+	}
+	scheme := strings.ToLower(u.Scheme)
+	if scheme != "http" && scheme != "https" {
+		return "", invalid
+	}
+	return value, nil
 }

@@ -338,6 +338,10 @@ func (m *ConfigManager) UpdatePersisted(patch map[string]interface{}, persist fu
 	if err != nil {
 		return nil, err
 	}
+	updated.Background, err = NormalizeBackgroundURL(updated.Background)
+	if err != nil {
+		return nil, err
+	}
 	if err := updated.ValidateShareAdjustment(); err != nil {
 		return nil, err
 	}
