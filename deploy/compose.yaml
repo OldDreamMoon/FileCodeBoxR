@@ -1,0 +1,71 @@
+name: filecodeboxr
+
+services:
+  filecodeboxr:
+    image: ${FILECODEBOX_IMAGE:-filecodeboxr:local}
+    container_name: filecodeboxr
+    user: "${FILECODEBOX_UID:-1000}:${FILECODEBOX_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cgroup_parent: filecodeboxr.slice
+    cpus: 1
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
+    environment:
+      GOMAXPROCS: "1"
+      GOMEMLIMIT: 160MiB
+      TMPDIR: /app/tmp
+      TZ: Asia/Shanghai
+    ports:
+      - "${FILECODEBOX_BIND_ADDRESS:-127.0.0.1}:${FILECODEBOX_PORT:-12345}:12345"
+    volumes:
+      - type: bind
+        source: ${FILECODEBOX_CONFIG_DIR:-/etc/filecodeboxr/runtime}
+        target: /app/configs
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FILECODEBOX_DATA_DIR:-/var/lib/filecodeboxr}
+        target: /app/data
+        bind:
+          create_host_path: false
+      # Keep persisted Local backend snapshots from binary deployments valid.
+      - type: bind
+        source: ${FILECODEBOX_DATA_DIR:-/var/lib/filecodeboxr}
+        target: /var/lib/filecodeboxr
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FILECODEBOX_TEMP_DIR:-/var/cache/filecodeboxr}
+        target: /app/tmp
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 4096
+      core: 0
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--timeout=5", "http://127.0.0.1:12345/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    stop_grace_period: 15s
+    labels:
+      org.filecodeboxr.project: FileCodeBoxR
+      org.filecodeboxr.deployment: ${FILECODEBOX_DEPLOYMENT_ID:-local}

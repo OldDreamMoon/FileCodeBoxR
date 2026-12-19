@@ -1,0 +1,64 @@
+name: Bug 反馈
+description: 报告功能异常、崩溃或与预期不符的行为
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简洁描述遇到的问题和预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 列出尽量最小化的复现步骤
+      placeholder: |
+        1. 启动服务 ...
+        2. 访问 ...
+        3. 执行操作 ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交哈希
+      description: 可通过 `./filecodebox -v` 或后台信息查看
+      placeholder: "v2.7.1 / commit abcdef1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deploy_mode
+    attributes:
+      label: 部署方式
+      options:
+        - Docker (SQLITE=system)
+        - Docker (SQLITE=purego)
+        - 独立二进制 (purego)
+        - 独立二进制 (native / system)
+        - 源码本地构建
+    validations:
+      required: true
+
+  - type: dropdown
+    id: storage
+    attributes:
+      label: 存储驱动
+      options:
+        - local
+        - s3
+        - webdav
+        - onedrive
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或截图
+      description: 请注意移除密码、密钥、Token、真实域名或私密地址
+      render: text

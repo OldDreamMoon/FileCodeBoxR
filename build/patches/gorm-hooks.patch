@@ -1,0 +1,41 @@
+--- a/schema/schema.go
++++ b/schema/schema.go
+@@ -364,7 +364,7 @@
+ 	}()
+ 
+ 	for _, cbName := range callbackTypes {
+-		if methodValue := modelValue.MethodByName(string(cbName)); methodValue.IsValid() {
++		if methodValue := callbackMethod(modelValue, cbName); methodValue.IsValid() {
+ 			switch methodValue.Type().String() {
+ 			case "func(*gorm.DB) error":
+ 				expectedPkgPath := path.Dir(reflect.TypeOf(schema).Elem().PkgPath())
+@@ -412,3 +412,29 @@
+ 
+ 	return Parse(dest, cacheStore, namer)
+ }
++
++// callbackMethod uses literal names so the Go linker can discard unrelated
++// exported methods. Keep this list in sync with callbackTypes above.
++func callbackMethod(value reflect.Value, name callbackType) reflect.Value {
++	switch name {
++	case callbackTypeBeforeCreate:
++		return value.MethodByName("BeforeCreate")
++	case callbackTypeBeforeUpdate:
++		return value.MethodByName("BeforeUpdate")
++	case callbackTypeAfterCreate:
++		return value.MethodByName("AfterCreate")
++	case callbackTypeAfterUpdate:
++		return value.MethodByName("AfterUpdate")
++	case callbackTypeBeforeSave:
++		return value.MethodByName("BeforeSave")
++	case callbackTypeAfterSave:
++		return value.MethodByName("AfterSave")
++	case callbackTypeBeforeDelete:
++		return value.MethodByName("BeforeDelete")
++	case callbackTypeAfterDelete:
++		return value.MethodByName("AfterDelete")
++	case callbackTypeAfterFind:
++		return value.MethodByName("AfterFind")
++	}
++	return reflect.Value{}
++}

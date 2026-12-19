@@ -1,0 +1,5 @@
+# FileCodeBoxR mise 开发环境配置
+[tools]
+go = "1.27"
+node = "lts"
+

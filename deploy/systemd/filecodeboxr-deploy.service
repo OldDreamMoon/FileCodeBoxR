@@ -1,0 +1,57 @@
+[Unit]
+Description=FileCodeBoxR binary deployment test
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=filecodeboxr
+Group=filecodeboxr
+WorkingDirectory=/var/lib/filecodeboxr
+ExecStart=/opt/filecodeboxr/current/server -c /etc/filecodeboxr/config.yaml
+Environment=GOMAXPROCS=1
+Environment=GOMEMLIMIT=160MiB
+Environment=TMPDIR=/var/cache/filecodeboxr
+Environment=TZ=Asia/Shanghai
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+KillMode=control-group
+OOMPolicy=kill
+MemoryHigh=192M
+MemoryMax=256M
+MemorySwapMax=0
+CPUQuota=100%
+TasksMax=64
+LimitNOFILE=4096
+LimitCORE=0
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+StateDirectory=filecodeboxr
+StateDirectoryMode=0700
+CacheDirectory=filecodeboxr
+CacheDirectoryMode=0700
+ReadWritePaths=/var/lib/filecodeboxr /var/cache/filecodeboxr
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=filecodeboxr
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=1000
+
+[Install]
+WantedBy=multi-user.target

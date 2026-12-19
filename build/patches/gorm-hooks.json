@@ -1,0 +1,9 @@
+{
+  "module": "gorm.io/gorm",
+  "version": "v1.31.2",
+  "file": "schema/schema.go",
+  "source_sha256": "e318e5eed40ccc456b68b7ef2a2efa2b755a12679ca9eba6d9dc6e42035a4e14",
+  "patched_sha256": "3d2a126ebc94959a7b2c3d9102c45df35a919c497cfd1e797321dd499a550263",
+  "patch": "gorm-hooks.patch",
+  "patch_sha256": "aed859e60655b2ee3c1a233e32e3e87340dbaae42982623a8bcb364e14558c1d"
+}

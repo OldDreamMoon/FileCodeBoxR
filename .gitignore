@@ -1,0 +1,74 @@
+# Binaries and build artifacts
+# build/ contains reviewed source patches and must remain versioned.
+bin/
+target/
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+*.a
+*.o
+filecodebox
+filecodebox-*
+dist/
+
+# Private local toolchains, archives, credentials and SSH state.
+/.local/
+
+# Test and run data
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+uploads/
+temp/
+tmp/
+.test_data/
+
+# Go test artifacts
+*.test
+*.out
+
+# Python helper artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Node / Frontend artifacts
+web/node_modules/
+web/dist/
+web/dist.zip
+web/.pnpm-store/
+
+# IDE / Editor configs
+.idea/
+**/.vscode/*
+!**/.vscode/extensions.json
+*.swp
+*.swo
+*~
+.DS_Store
+*.tmp
+*.temp
+*.orig
+*.rej
+
+# Upstream reference directory (untrack raw upstream repo)
+reference/
+
+# Local configuration overrides
+configs/config.yaml
+configs/config.local.yaml
+.env
+.env.*
+!.env.example
+!.env.*.example
+# Public frontend build defaults are versioned; private overrides use *.local.
+!web/.env.development
+!web/.env.production

@@ -1,0 +1,15 @@
+[Unit]
+Description=FileCodeBoxR container resource limits
+
+[Slice]
+MemoryAccounting=yes
+CPUAccounting=yes
+TasksAccounting=yes
+MemoryHigh=192M
+MemoryMax=256M
+MemorySwapMax=0
+CPUQuota=100%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+# Direct binary deployment; complete /setup on loopback before public exposure.
+server:
+  host: "0.0.0.0"
+  port: 12345
+  mode: "release"
+
+database:
+  driver: "sqlite"
+  dsn: "/var/lib/filecodeboxr/filecodebox.db"
+
+storage:
+  local:
+    root_path: "/var/lib/filecodeboxr/uploads"
+    temp_path: "/var/lib/filecodeboxr/temp"
+    data_root: "/var/lib/filecodeboxr"
+
+security:
+  jwt_secret: ""
+  token_expire_hours: 72
+
+logging:
+  level: "info"
+  file_path: "/var/lib/filecodeboxr/logs/app.log"

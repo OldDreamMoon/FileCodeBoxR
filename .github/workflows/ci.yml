@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend build & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend (architecture, type-check, vite)
+        working-directory: web
+        run: pnpm build
+
+      - name: Run frontend unit tests
+        working-directory: web
+        run: |
+          node scripts/build-regression.mjs /tmp/frontend.test.cjs
+          node --test /tmp/frontend.test.cjs
+
+      - name: Upload built frontend assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  backend:
+    name: Go vet, build & tests
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built frontend assets
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install system SQLite headers
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libsqlite3-dev
+
+      - name: Run static analysis (purego)
+        run: python3 scripts/build_go.py --sqlite purego vet ./...
+
+      - name: Build server (purego)
+        run: python3 scripts/build_go.py --sqlite purego build -o bin/filecodebox-linux-amd64 ./cmd/server/
+
+      - name: Build server (system SQLite)
+        run: python3 scripts/build_go.py --sqlite system build -o bin/filecodebox-linux-amd64-system ./cmd/server/
+
+      - name: Run Go unit tests (purego)
+        env:
+          CGO_ENABLED: "0"
+        run: go test -mod=readonly -tags=sizecheck,nomsgpack,validator_novalidatefn,webzip ./...
+
+  docker:
+    name: Docker image build check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64
+          push: false
+          tags: filecodeboxr:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

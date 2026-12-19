@@ -1,0 +1,63 @@
+# Repository metadata and local state
+.git
+.codex
+.agents
+.local
+reference
+**/.idea
+**/.vscode
+**/.DS_Store
+
+# Build artifacts and dependency caches
+bin
+dist
+filecodebox
+filecodebox-*
+**/target
+**/node_modules
+web/dist
+web/dist.zip
+web/.pnpm-store
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/*.exe
+**/*.dll
+**/*.so
+**/*.so.*
+**/*.dylib
+**/*.a
+**/*.o
+**/*.test
+**/*.out
+**/*.tmp
+**/*.temp
+**/*.orig
+**/*.rej
+
+# Documentation is not a build input.
+docs
+
+# Runtime data and local test evidence
+data
+uploads
+temp
+tmp
+.test_data
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.log
+
+# Keep example configuration and public frontend build defaults.
+configs/*.yaml
+!configs/config.example.yaml
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+!web/.env.development
+!web/.env.production
