@@ -45,10 +45,17 @@ const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 const onlyKeys = (value: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(value).every((key) => keys.includes(key))
+const hasDisallowedControlChar = (value: string): boolean => {
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index)
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f)) {
+      return true
+    }
+  }
+  return false
+}
 const boundedString = (value: unknown, limit: number): value is string =>
-  typeof value === 'string' &&
-  value.length <= limit &&
-  !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)
+  typeof value === 'string' && value.length <= limit && !hasDisallowedControlChar(value)
 export const validRecordScope = (value: unknown): value is string => {
   if (typeof value !== 'string' || value.length > 2048 || /[\\%\s?#]/.test(value)) return false
   try {

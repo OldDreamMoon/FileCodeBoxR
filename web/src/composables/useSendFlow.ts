@@ -286,15 +286,6 @@ export function useSendFlow(
   const checkExpirationTime = (method: string, value: string): boolean =>
     isExpirationWithinLimit(method, value, config.value.max_save_seconds || 0)
 
-  const checkUpload = () => {
-    if (!selectedFile.value) return false
-    if (!checkOpenUpload()) return false
-    if (!checkFileSize(selectedFile.value)) return false
-    if (!checkFileType(selectedFile.value)) return false
-    if (!checkExpirationTime(expirationMethod.value, expirationValue.value)) return false
-    return true
-  }
-
   let fileSelectionGeneration = 0
 
   const handleFileSelected = async (file: File) => {

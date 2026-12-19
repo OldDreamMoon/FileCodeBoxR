@@ -54,5 +54,28 @@ export function useShareManagement(record: Ref<SentFileRecord | null>) {
       if (version === generation) error.value = t('adjustment.failure')
     } finally { if (version === generation) busy.value = false }
   }
-  return { status, busy, error, confirming, available, refresh, targetDeadline, targetTotal, adjust, events }
+  const setTargetDeadline = (value: string) => {
+    targetDeadline.value = value
+  }
+  const setTargetTotal = (value: number) => {
+    targetTotal.value = value
+  }
+  const setConfirming = (value: boolean) => {
+    confirming.value = value
+  }
+  return {
+    status,
+    busy,
+    error,
+    confirming,
+    available,
+    refresh,
+    targetDeadline,
+    targetTotal,
+    setTargetDeadline,
+    setTargetTotal,
+    setConfirming,
+    adjust,
+    events
+  }
 }

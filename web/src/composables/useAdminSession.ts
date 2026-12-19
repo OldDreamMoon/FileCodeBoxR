@@ -13,7 +13,9 @@ export function useAdminSession() {
         adminStore.login(response.detail)
         return true
       }
-    } catch {}
+    } catch {
+      // Treat failed token verification as an invalid session and log out below.
+    }
 
     adminStore.logout()
     return false

@@ -35,20 +35,6 @@ import type {
   UploadProgress
 } from '@/types'
 
-const urlEncodedConfig = {
-  headers: {
-    'Content-Type': 'application/x-www-form-urlencoded'
-  }
-}
-
-const toUrlEncodedForm = (data: Record<string, string | number>) => {
-  const form = new URLSearchParams()
-  Object.entries(data).forEach(([key, value]) => {
-    form.append(key, String(value))
-  })
-  return form
-}
-
 const isMethodFallbackError = (error: unknown) => {
   const status = (error as { response?: { status?: number } })?.response?.status
   return status === 404 || status === 405

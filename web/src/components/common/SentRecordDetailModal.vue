@@ -51,12 +51,12 @@
                   <p class="text-xs opacity-75">{{ t('adjustment.hint') }}</p>
                   <label v-if="management.status.value.adjustment.mode === 'time'" class="block space-y-1">
                     <span>{{ t('adjustment.deadline') }}</span>
-                    <input v-model="management.targetDeadline.value" type="datetime-local" step="1" :disabled="management.busy.value" class="w-full rounded-lg border border-current/25 bg-transparent p-2" />
+                    <input :value="management.targetDeadline.value" @input="management.setTargetDeadline(($event.target as HTMLInputElement).value)" type="datetime-local" step="1" :disabled="management.busy.value" class="w-full rounded-lg border border-current/25 bg-transparent p-2" />
                     <span class="block text-xs">{{ t('adjustment.maximum') }}: {{ new Date(management.status.value.adjustment.max_deadline!).toLocaleString() }}</span>
                   </label>
                   <label v-else class="block space-y-1">
                     <span>{{ t('adjustment.total') }}</span>
-                    <input v-model.number="management.targetTotal.value" type="number" :min="management.status.value.used_count" :max="management.status.value.adjustment.max_total" step="1" :disabled="management.busy.value" class="w-full rounded-lg border border-current/25 bg-transparent p-2" />
+                    <input :value="management.targetTotal.value" @input="management.setTargetTotal(Number(($event.target as HTMLInputElement).value))" type="number" :min="management.status.value.used_count" :max="management.status.value.adjustment.max_total" step="1" :disabled="management.busy.value" class="w-full rounded-lg border border-current/25 bg-transparent p-2" />
                     <span class="block text-xs">{{ t('adjustment.maximum') }}: {{ management.status.value.adjustment.max_total }}</span>
                   </label>
                   <button type="button" class="rounded-lg border px-3 py-2" :disabled="management.busy.value" @click="management.adjust()">{{ t('adjustment.save') }}</button>
@@ -67,7 +67,7 @@
               <p v-if="management.error.value" role="alert" class="text-red-500">{{ management.error.value }}</p>
               <div class="flex flex-wrap gap-3">
                 <button class="rounded-lg border px-3 py-2" :disabled="management.busy.value" @click="management.refresh()">{{ t('management.refresh') }}</button>
-                <button v-if="management.status.value && !management.confirming.value" class="rounded-lg border px-3 py-2 text-red-500" :disabled="management.busy.value" @click="management.confirming.value = true">{{ t('management.revoke') }}</button>
+                <button v-if="management.status.value && !management.confirming.value" class="rounded-lg border px-3 py-2 text-red-500" :disabled="management.busy.value" @click="management.setConfirming(true)">{{ t('management.revoke') }}</button>
                 <button v-else-if="management.status.value" class="rounded-lg bg-red-600 px-3 py-2 text-white" :disabled="management.busy.value" @click="management.refresh(true)">{{ t('management.confirm') }}</button>
               </div>
             </template>

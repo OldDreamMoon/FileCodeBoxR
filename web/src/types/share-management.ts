@@ -21,6 +21,9 @@ export interface ShareManagementControls {
   refresh: (revoke?: boolean) => Promise<void>
   targetDeadline: import('vue').Ref<string>
   targetTotal: import('vue').Ref<number>
+  setTargetDeadline: (value: string) => void
+  setTargetTotal: (value: number) => void
+  setConfirming: (value: boolean) => void
   adjust: () => Promise<void>
 }
 
