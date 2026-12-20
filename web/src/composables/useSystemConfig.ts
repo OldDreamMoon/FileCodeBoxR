@@ -115,9 +115,9 @@ export function useSystemConfig() {
 
       if (response.code === 200 && response.detail) {
         config.value = normalizeEditableConfig(response.detail)
-        const notifyMessage = configStore.applyRemoteConfig(config.value)
-        if (notifyMessage) {
-          alertStore.showAlert(notifyMessage, 'success')
+        const announcement = configStore.applyRemoteConfig(config.value)
+        if (announcement) {
+          alertStore.showAnnouncement(announcement.title, announcement.content)
         }
 
         return config.value

@@ -12,6 +12,11 @@ import {
   type PublicConfig
 } from '@/utils/config-storage'
 
+export interface SystemAnnouncement {
+  title: string
+  content: string
+}
+
 export const useConfigStore = defineStore('config', () => {
   const config = ref<PublicConfig>({
     ...DEFAULT_PUBLIC_CONFIG,
@@ -33,11 +38,11 @@ export const useConfigStore = defineStore('config', () => {
     writeStoredConfig(config.value)
   }
 
-  const applyRemoteConfig = (nextConfig: Partial<ConfigState>): string | null => {
+  const applyRemoteConfig = (nextConfig: Partial<ConfigState>): SystemAnnouncement | null => {
     updateConfig(nextConfig)
 
     const { notify_title: notifyTitle, notify_content: notifyContent } = nextConfig
-    if (!notifyTitle || !notifyContent) {
+    if (!notifyTitle?.trim() || !notifyContent?.trim()) {
       return null
     }
 
@@ -47,7 +52,10 @@ export const useConfigStore = defineStore('config', () => {
     }
 
     writeNotifyKey(notifyKey)
-    return `${notifyTitle}: ${notifyContent}`
+    return {
+      title: notifyTitle.trim(),
+      content: notifyContent
+    }
   }
 
   const applyPublicMeta = (nextMeta: PublicConfigMeta | undefined) => {

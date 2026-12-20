@@ -2,12 +2,14 @@
   <transition-group
     name="alert-fade"
     tag="div"
-    class="fixed left-4 right-4 top-4 z-50 space-y-3 sm:left-auto sm:w-[24rem]"
+    class="fixed left-4 right-4 top-4 z-[60] space-y-3 sm:left-auto sm:w-[24rem]"
   >
     <div
       v-for="alert in alerts"
       :key="alert.id"
       :class="['w-full overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-2xl', cardClass]"
+      @mouseenter="pauseAlert(alert.id)"
+      @mouseleave="resumeAlert(alert.id)"
     >
       <div class="flex items-start gap-3 p-4">
         <div
@@ -17,7 +19,44 @@
           <component :is="alertIcons[alert.type]" class="h-5 w-5" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="break-words text-sm font-medium leading-5" :class="messageClass">
+          <p
+            v-if="alert.title"
+            class="break-words text-sm font-semibold leading-5"
+            :class="titleClass"
+          >
+            {{ alert.title }}
+          </p>
+          <p
+            v-if="alert.segments?.length"
+            class="break-words text-sm leading-5"
+            :class="[alert.title ? bodyMessageClass : messageClass, alert.title ? 'mt-1 font-normal' : 'font-medium']"
+          >
+            <template v-for="(segment, index) in alert.segments" :key="index">
+              <a
+                v-if="segment.type === 'link'"
+                :href="segment.href"
+                :title="segment.title"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium underline underline-offset-2 transition-colors duration-150 [overflow-wrap:anywhere]"
+                :class="linkClass"
+              >{{ segment.text }}</a>
+              <strong v-else-if="segment.type === 'strong'" class="font-semibold">{{ segment.text }}</strong>
+              <em v-else-if="segment.type === 'em'" class="italic">{{ segment.text }}</em>
+              <code
+                v-else-if="segment.type === 'code'"
+                class="rounded px-1 py-0.5 font-mono text-xs"
+                :class="codeClass"
+              >{{ segment.text }}</code>
+              <br v-else-if="segment.type === 'break'" />
+              <template v-else>{{ segment.text }}</template>
+            </template>
+          </p>
+          <p
+            v-else
+            class="break-words text-sm leading-5"
+            :class="[alert.title ? bodyMessageClass : messageClass, alert.title ? 'mt-1 font-normal' : 'font-medium']"
+          >
             {{ alert.message }}
           </p>
         </div>
@@ -54,7 +93,7 @@ const isDarkMode = useInjectedDarkMode()
 
 const alertStore = useAlertStore()
 const { alerts } = storeToRefs(alertStore)
-const { removeAlert, startProgressTimer, stopProgressTimer } = alertStore
+const { pauseAlert, resumeAlert, removeAlert, startProgressTimer, stopProgressTimer } = alertStore
 
 type AlertType = 'success' | 'error' | 'warning' | 'info'
 
@@ -71,7 +110,17 @@ const cardClass = computed(() =>
     : 'border-white/80 bg-white/[0.88] shadow-[0_22px_70px_-34px_rgba(24,24,27,0.3)]'
 )
 
+const titleClass = computed(() => (isDarkMode.value ? 'text-zinc-50' : 'text-zinc-950'))
 const messageClass = computed(() => (isDarkMode.value ? 'text-zinc-100' : 'text-zinc-900'))
+const bodyMessageClass = computed(() => (isDarkMode.value ? 'text-zinc-200' : 'text-zinc-700'))
+const linkClass = computed(() =>
+  isDarkMode.value
+    ? 'text-sky-300 decoration-sky-300/60 hover:text-sky-200 hover:decoration-sky-200'
+    : 'text-sky-700 decoration-sky-700/50 hover:text-sky-800 hover:decoration-sky-800'
+)
+const codeClass = computed(() =>
+  isDarkMode.value ? 'bg-white/10 text-zinc-100' : 'bg-zinc-100 text-zinc-800'
+)
 const closeClass = computed(() =>
   isDarkMode.value
     ? 'text-zinc-500 hover:bg-white/10 hover:text-zinc-200'

@@ -14,9 +14,9 @@ export function usePublicConfigBootstrap() {
     }
 
     configStore.applyPublicMeta(res.detail.meta)
-    const notifyMessage = configStore.applyRemoteConfig(res.detail.config)
-    if (notifyMessage) {
-      alertStore.showAlert(notifyMessage, 'success')
+    const announcement = configStore.applyRemoteConfig(res.detail.config)
+    if (announcement) {
+      alertStore.showAnnouncement(announcement.title, announcement.content)
     }
   }
 

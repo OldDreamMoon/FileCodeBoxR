@@ -6,9 +6,11 @@
 ![Upstream Baseline](https://img.shields.io/badge/Upstream-v2.7.1-blue)
 ![License](https://img.shields.io/badge/License-LGPL--3.0-blue)
 
-**FileCodeBoxR** 是轻量级“文件快递柜” [FileCodeBox](https://github.com/vastsa/FileCodeBox) 的 Go 语言重写与持续维护版本，内嵌通过 Git Subtree 集成的 Vue 3 前端 [FileCodeBoxFronted](https://github.com/vastsa/FileCodeBoxFronted)。
+**FileCodeBoxR** 是轻量级“文件快递柜” [FileCodeBox](https://github.com/vastsa/FileCodeBox) 的 Go 语言重写版本（以个人自用为主），内嵌通过 Git Subtree 集成的 Vue 3 前端 [FileCodeBoxFronted](https://github.com/vastsa/FileCodeBoxFronted)。
 
 项目基于上游 **`v2.7.1`** 完成接口契约对齐与逻辑校对，并移除了 Gin 及其关联依赖、OpenDAL 与 libffi 运行时依赖，采用纯标准库 `net/http` 路由层（`internal/api/httpx`）与单二进制内嵌前端交付。除原有取件码、过期机制、防爆破和管理后台外，还补充了上传会话恢复、多文件集合与流式 ZIP、精简寄件码、分享管理凭证、子路径部署及本地加密记录备份等能力。
+
+> **维护与支持说明**：本项目目前以个人自用为主，**不保证持续维护**，也不保证及时响应 Issue/PR，且**不会实时跟进上游新功能更新**（仅按个人需要偶尔吸收）。如有定制或长期维护需求，建议直接 **Fork** 后自行修改。当前开发与验证重心均在 **`local`（本地存储）驱动**；`s3`、`webdav`、`onedrive` 虽保留代码实现，但**未经过严格测试**，生产使用前请自行充分验证。
 
 ---
 
@@ -44,9 +46,9 @@
 ### 交付与架构
 - **单二进制内嵌前端**：构建阶段通过 `webzip` 生成可重复的 `web/dist.zip`，由 Go `//go:embed` 嵌入服务端，运行时无需 Python、Node.js 或独立静态文件服务。
 - **纯标准库 HTTP 层**：已完全移除 `gin` 及 20 余项间接依赖，统一由 `internal/api/httpx` 提供路由与中间件，构建检查会阻止重新引入 Gin 或 OpenDAL。
-- **四种存储驱动**：默认使用 `local`，同时保留独立的 `s3`（兼容 S3 协议）、`webdav`、`onedrive` 实现；上传、下载及分片合并优先走流式处理以控制内存占用。
+- **以 `local` 存储驱动为主**：默认使用并重点验证 `local`；虽保留独立的 `s3`（兼容 S3 协议）、`webdav`、`onedrive` 代码实现，但**未经过严格测试**。上传、下载及分片合并优先走流式处理以控制内存占用。
 - **显式 SQLite 路线**：独立二进制默认采用纯 Go SQLite（`purego`、`CGO_ENABLED=0`），Docker 镜像默认采用 Alpine + 系统 `sqlite-libs`（`system`），也可显式选择内置 C 源码（`native`）或 `musl` 全静态链接。
-- **中英文 2024 版前端**：仅保留并维护 2024 版 Vue 3 前端，支持简体中文 / English 切换以及浅色 / 深色 / 跟随系统主题，不再保留 2023/2024 版本切换入口，详见 [web/ARCHITECTURE.md](web/ARCHITECTURE.md)。
+- **中英文 2024 版前端**：仅保留 2024 版 Vue 3 前端，支持简体中文 / English 切换以及浅色 / 深色 / 跟随系统主题，不再保留 2023/2024 版本切换入口，详见 [web/ARCHITECTURE.md](web/ARCHITECTURE.md)。
 
 ### 分享与传输能力
 - **基础分享与取件**：支持文本与文件分享、自定义或随机取件码、按时间/次数/永久过期策略及防爆破限流。
@@ -73,7 +75,7 @@
 | 后端运行时 | Python / FastAPI | Go 1.27.5 单二进制（纯标准库 `httpx`） |
 | 前端交付 | 独立前端或静态资源 | `web/` Git Subtree，压缩嵌入二进制（仅 2024 版中英文 UI） |
 | SQLite 驱动 | aiosqlite / Tortoise ORM | `purego`（默认二进制）/ `system`（默认 Docker）/ `native` |
-| 存储引擎 | 含 OpenDAL 等 | `local`、`s3`、`webdav`、`onedrive`（已移除 OpenDAL / libffi） |
+| 存储引擎 | 含 OpenDAL 等 | `local`（重点验证）；保留未严格测试的 `s3` / `webdav` / `onedrive`（已移除 OpenDAL / libffi） |
 | 扩展协议 | 基础分享与分片 | 上传/领取会话 v2、精简寄件码、分享管理与调整、集合与流式 ZIP、本地加密备份 |
 | 子路径部署 | 常规根路径部署 | 内置 `base_path` 前缀支持、`<base>` 注入与独立 `site_url` |
 
@@ -236,12 +238,14 @@ logging:
 
 ## 存储后端与资源规划
 
+> **验证范围说明**：本项目重心在 `local` 驱动；`s3`、`webdav`、`onedrive` 仅保留现有实现代码，**未经过严格端到端测试**，用于生产环境前请自行验证上传、分片合并、下载、清理与限流等行为。
+
 | 后端 | 上传与合并方式 | 额外磁盘/资源规划建议 |
 | --- | --- | --- |
-| `local` | 文件句柄读写，分片合并验证后提交 | 预留 `root_path` 与 `temp_path` 磁盘空间 |
-| `s3` | 64 KiB 复制缓冲，单分片暂存在 `TMPDIR`；支持预签名直传与代理模式 | 按并发上传预留 `TMPDIR` 空间（单片上限 64 MiB，流式上传最多 528 MiB 暂存） |
-| `webdav` | 分片依次读入有界合并流后 PUT 上传 | 不在 Go 堆内缓存整文件，远端需支持相应 HTTP 上传方式 |
-| `onedrive` | 先将完整文件写入本地临时目录取得总长度，再按 Graph 协议上传 | 每个并发上传需预留完整文件大小的临时磁盘空间 |
+| `local`（重点验证） | 文件句柄读写，分片合并验证后提交 | 预留 `root_path` 与 `temp_path` 磁盘空间 |
+| `s3`（未严格测试） | 64 KiB 复制缓冲，单分片暂存在 `TMPDIR`；支持预签名直传与代理模式 | 按并发上传预留 `TMPDIR` 空间（单片上限 64 MiB，流式上传最多 528 MiB 暂存） |
+| `webdav`（未严格测试） | 分片依次读入有界合并流后 PUT 上传 | 不在 Go 堆内缓存整文件，远端需支持相应 HTTP 上传方式 |
+| `onedrive`（未严格测试） | 先将完整文件写入本地临时目录取得总长度，再按 Graph 协议上传 | 每个并发上传需预留完整文件大小的临时磁盘空间 |
 
 > `TMPDIR` 应指向磁盘文件系统而非过小的内存 `tmpfs`；同时应结合并发上传数与分片大小合理设置 `chunk_temp_limit`。当前管理界面提供 Local、S3、WebDAV 表单，OneDrive 由后端配置接口支持。
 
@@ -392,7 +396,7 @@ node web/scripts/build-regression.mjs /tmp/frontend.test.cjs && node --test /tmp
 CGO_ENABLED=0 go test -mod=readonly -tags=sizecheck,nomsgpack,validator_novalidatefn,webzip ./...
 ```
 
-- **上游追新**：前端通过 Git Subtree 维护在 `web/`，可使用以下命令检测与跟踪上游 `v2.7.1` 之后的更新：
+- **上游参考（供 Fork 按需使用）**：本项目不会实时跟进上游功能更新；前端通过 Git Subtree 集成在 `web/`，如自行 Fork 后希望跟踪或比对上游 `v2.7.1` 之后的变更，可参考以下命令：
 
 ```bash
 make upstream-check      # 检查前后端上游新版本与提交
